@@ -1,0 +1,78 @@
+-- LocalScript inside StarterPlayerScripts
+local player = game.Players.LocalPlayer
+local gui = Instance.new("ScreenGui")
+gui.Parent = player:WaitForChild("PlayerGui")
+
+-- GUI Frame
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0,180,0,120)
+frame.Position = UDim2.new(0.8,0,0.7,0)
+frame.BackgroundColor3 = Color3.fromRGB(30,30,30)
+frame.BorderSizePixel = 0
+frame.Parent = gui
+
+-- Ghost Mode Button
+local ghostButton = Instance.new("TextButton")
+ghostButton.Size = UDim2.new(0,160,0,40)
+ghostButton.Position = UDim2.new(0,10,0,10)
+ghostButton.Text = "Toggle Ghost"
+ghostButton.Parent = frame
+
+-- ESP Button
+local espButton = Instance.new("TextButton")
+espButton.Size = UDim2.new(0,160,0,40)
+espButton.Position = UDim2.new(0,10,0,60)
+espButton.Text = "Toggle ESP"
+espButton.Parent = frame
+
+-- Variables
+local ghostActive = false
+local espActive = false
+local highlights = {}
+
+-- Ghost Mode Function
+local function toggleGhost()
+    ghostActive = not ghostActive
+    local character = player.Character
+    if character then
+        for _, part in pairs(character:GetChildren()) do
+            if part:IsA("BasePart") then
+                part.Transparency = ghostActive and 1 or 0
+                part.CanCollide = not ghostActive
+            end
+        end
+        local humanoid = character:FindFirstChild("Humanoid")
+        if humanoid then
+            humanoid.WalkSpeed = ghostActive and 30 or 16 -- speed boost
+            humanoid.JumpPower = ghostActive and 100 or 50 -- jump boost
+        end
+    end
+end
+
+-- ESP Function
+local function toggleESP()
+    espActive = not espActive
+    -- Clear old highlights
+    for _, h in pairs(highlights) do
+        h:Destroy()
+    end
+    highlights = {}
+
+    if espActive then
+        for _, npc in pairs(workspace:GetChildren()) do
+            if npc:FindFirstChild("Humanoid") and npc ~= player.Character then
+                local highlight = Instance.new("Highlight")
+                highlight.Adornee = npc
+                highlight.FillColor = Color3.fromRGB(0,255,0)
+                highlight.FillTransparency = 0.5
+                highlight.OutlineTransparency = 1
+                highlight.Parent = npc
+                table.insert(highlights, highlight)
+            end
+        end
+    end
+end
+
+-- Button Connections
+ghostButton.MouseButton1Click:Connect(toggleGhost)
+espButton.MouseButton1Click:Connect(toggleESP)
